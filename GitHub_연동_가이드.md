@@ -11,12 +11,48 @@
 
 ## 🚀 단계별 설정
 
-### 1단계: Git 초기화 (자동)
+### 방법 1: 기존 저장소 사용 (권장)
+
+**기존 저장소**: https://github.com/j21h2002-cloud/webcash.git
+
+#### 1단계: 기존 저장소 연결
+
+1. `GitHub_기존저장소_연결.bat` 파일을 더블클릭하여 실행
+2. 자동으로 기존 저장소에 연결됩니다
+
+#### 2단계: GitHub에 푸시
+
+1. `GitHub_푸시_기존저장소.bat` 파일을 더블클릭하여 실행
+2. 자동으로 GitHub에 푸시됩니다
+
+**또는** 터미널에서 직접 실행:
+
+```bash
+# 현재 폴더로 이동
+cd "C:\Users\웹케시 이웅귀 외부망\Desktop\커서\기숙사 관리"
+
+# 원격 저장소 연결
+git remote add origin https://github.com/j21h2002-cloud/webcash.git
+
+# 파일 추가 및 커밋
+git add .
+git commit -m "기숙사 관리 시스템 추가"
+
+# 브랜치 이름을 main으로 변경
+git branch -M main
+
+# GitHub에 푸시
+git push -u origin main
+```
+
+### 방법 2: 새 저장소 생성
+
+#### 1단계: Git 초기화 (자동)
 
 1. `GitHub_연동_설정.bat` 파일을 더블클릭하여 실행
 2. 자동으로 Git 초기화 및 초기 커밋이 완료됩니다
 
-### 2단계: GitHub 저장소 생성
+#### 2단계: GitHub 저장소 생성
 
 1. **GitHub 접속**: https://github.com/new
 2. **저장소 정보 입력**:
@@ -26,7 +62,7 @@
    - **"Initialize this repository with a README" 체크 해제** (이미 파일이 있으므로)
 3. **"Create repository" 클릭**
 
-### 3단계: GitHub에 연결 및 푸시
+#### 3단계: GitHub에 연결 및 푸시
 
 터미널(또는 Git Bash)에서 다음 명령어 실행:
 
@@ -82,7 +118,8 @@ git push -u origin main
 
 1. **저장 버튼** 클릭하여 JSON 파일 다운로드
 2. 다운로드한 JSON 파일을 프로젝트 폴더에 `data.json`으로 저장
-3. `GitHub_푸시.bat` 실행하여 GitHub에 푸시
+3. **기존 저장소 사용 시**: `GitHub_푸시_기존저장소.bat` 실행
+4. **새 저장소 사용 시**: `GitHub_푸시.bat` 실행
 
 또는 직접 Git 명령어 사용:
 
@@ -90,6 +127,31 @@ git push -u origin main
 git add .
 git commit -m "데이터 업데이트"
 git push
+```
+
+## 📁 저장소 구조 (기존 저장소 사용 시)
+
+기존 저장소 `webcash`에 여러 프로젝트를 저장할 수 있습니다:
+
+```
+webcash/
+├── 시설유지보수관리/     (기존 프로젝트)
+│   └── ...
+└── 기숙사관리/           (새 프로젝트)
+    ├── index.html
+    ├── login.html
+    ├── static/
+    └── ...
+```
+
+또는 루트에 직접 저장:
+
+```
+webcash/
+├── 시설유지보수관리 관련 파일들
+├── index.html           (기숙사 관리)
+├── login.html
+└── ...
 ```
 
 ## 📝 주의사항
