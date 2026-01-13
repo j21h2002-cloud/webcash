@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기숙사 관리 시스템</title>
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <!-- 상단 헤더 -->
+    <header class="top-header">
+        <button class="hamburger-btn" id="hamburgerBtn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <h1 class="header-title">웹케시그룹 기숙사 이용현황</h1>
+        <div class="header-user">
+            <button class="btn-print" id="excelDownloadBtn">📥 엑셀 다운로드</button>
+            <button class="btn-print" id="printBtn">🖨️ 인쇄</button>
+            <button class="btn-print" id="saveBtn">💾 저장</button>
+        </div>
+    </header>
+
+    <!-- 사이드바 (햄버거 메뉴) -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <div class="logo">🏢</div>
+                <h2>메뉴</h2>
+                <button class="sidebar-close" id="sidebarClose">&times;</button>
+            </div>
+            
+            <!-- 사용자 정보 -->
+            <div class="sidebar-user-info">
+                <span class="user-icon">👤</span>
+                <div class="user-details">
+                    <div class="user-label">사용자</div>
+                    <div class="user-name-sidebar" id="sidebarUserName">관리자</div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <span class="icon">📊</span>
+                    <span>대시보드</span>
+                </a>
+                <a href="#" class="nav-item" data-view="facilities">
+                    <span class="icon">🏠</span>
+                    <span>시설관리</span>
+                </a>
+                <a href="#" class="nav-item" data-view="residents">
+                    <span class="icon">👥</span>
+                    <span>거주자 관리</span>
+                </a>
+                <a href="#" class="nav-item" data-view="users">
+                    <span class="icon">⚙️</span>
+                    <span>사용자관리</span>
+                </a>
+                <a href="#" class="nav-item" data-view="upload">
+                    <span class="icon">📤</span>
+                    <span>업로드</span>
+                </a>
+                <a href="#" class="nav-item" data-view="upload-template">
+                    <span class="icon">📋</span>
+                    <span>업로드양식</span>
+                </a>
+                <a href="#" class="nav-item" data-view="backup">
+                    <span class="icon">💾</span>
+                    <span>백업</span>
+                </a>
+                <a href="#" class="nav-item" data-view="restore">
+                    <span class="icon">♻️</span>
+                    <span>복원</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <!-- 대시보드 -->
+        <section class="view-section active" id="dashboardView">
+            <!-- 기간 선택 필터 -->
+            <div class="filter-section" style="background: white; padding: 20px; border-radius: 12px; box-shadow: var(--shadow-sm); margin-bottom: 24px; border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                    <label style="font-weight: 600; color: var(--text-primary);">조회 기간:</label>
+                    <select id="filterYear" style="padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 0.95em;">
+                    </select>
+                    <span style="font-weight: 600;">년</span>
+                    <select id="filterMonth" style="padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 0.95em;">
+                    </select>
+                    <span style="font-weight: 600;">월</span>
+                    <button class="btn btn-primary" id="filterBtn" style="padding: 10px 24px;">
+                        조회
+                    </button>
+                    <button class="btn btn-outline" id="resetFilterBtn" style="padding: 10px 24px;">
+                        초기화
+                    </button>
+                </div>
+                <div id="filterInfo" style="margin-top: 12px; text-align: center; color: var(--text-secondary); font-size: 0.9em;">
+                    <span id="currentFilterText">현재 기준으로 표시됩니다</span>
+                </div>
+            </div>
+
+            <!-- 통계 카드 -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-label">현재 거주자</div>
+                        <div class="stat-value" id="statActiveResidents">5명</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-content">
+                        <div class="stat-label">총 TO</div>
+                        <div class="stat-value" id="statTotalCapacity">17명</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔓</div>
+                    <div class="stat-content">
+                        <div class="stat-label">잔여 TO</div>
+                        <div class="stat-value" id="statEmptySlots">12명</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <div class="stat-label">입주율</div>
+                        <div class="stat-value" id="statOccupancyRate">29.4%</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-content">
+                        <div class="stat-label">계약 만료</div>
+                        <div class="stat-value" id="statExpiringSoon">0건</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-content">
+                        <div class="stat-label">퇴실 예정</div>
+                        <div class="stat-value" id="statCheckoutSoon">1명</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 이용현황 테이블 -->
+            <div class="table-container" style="margin-top: 30px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>지역</th>
+                            <th>기숙사명</th>
+                            <th>룸유형</th>
+                            <th>TO</th>
+                            <th>호 수</th>
+                            <th>계약회사</th>
+                            <th>구분</th>
+                            <th>회사명</th>
+                            <th>사용자</th>
+                            <th>입주일</th>
+                            <th>퇴실일</th>
+                            <th>급여공제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboardResidentsTableBody">
+                        <tr><td colspan="12" class="loading">데이터를 불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 시설관리 화면 -->
+        <section class="view-section" id="facilitiesView">
+            <div class="page-header">
+                <h1>시설 관리</h1>
+                <button class="btn btn-primary" id="addDormitoryBtn">
+                    <span>➕</span> 기숙사 추가
+                </button>
+            </div>
+
+            <!-- 탭 메뉴 -->
+            <div class="tab-menu">
+                <button class="tab-btn active" data-tab="facilities-list">시설 목록</button>
+                <button class="tab-btn" data-tab="facilities-history">이력 관리</button>
+            </div>
+
+            <!-- 시설 목록 탭 -->
+            <div class="tab-content active" id="facilities-list">
+                <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>지역</th>
+                            <th>기숙사명</th>
+                            <th>룸유형</th>
+                            <th>TO</th>
+                            <th>호 수</th>
+                            <th>계약회사</th>
+                            <th>계약형태</th>
+                            <th>보증금</th>
+                            <th>임대료</th>
+                            <th>계약만료일</th>
+                            <th>구분</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dormitoriesTableBody">
+                        <tr><td colspan="12" class="loading">데이터를 불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <!-- 이력 관리 탭 -->
+            <div class="tab-content" id="facilities-history">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>지역</th>
+                                <th>기숙사명</th>
+                                <th>룸유형</th>
+                                <th>TO</th>
+                                <th>호 수</th>
+                                <th>계약회사</th>
+                                <th>계약형태</th>
+                                <th>보증금</th>
+                                <th>임대료</th>
+                                <th>계약만료일</th>
+                                <th>구분</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr><td colspan="11" class="loading">데이터를 불러오는 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 거주자 관리 화면 -->
+        <section class="view-section" id="residentsView">
+            <div class="page-header">
+                <h1>거주자 관리</h1>
+                <button class="btn btn-primary" id="addResidentBtn">
+                    <span>➕</span> 거주자 추가
+                </button>
+            </div>
+
+            <!-- 탭 메뉴 -->
+            <div class="tab-menu">
+                <button class="tab-btn active" data-tab="residents-list">거주자 목록</button>
+                <button class="tab-btn" data-tab="residents-history">이력 관리</button>
+            </div>
+
+            <!-- 거주자 목록 탭 -->
+            <div class="tab-content active" id="residents-list">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>지역</th>
+                                <th>기숙사명</th>
+                                <th>룸유형</th>
+                                <th>TO</th>
+                                <th>호 수</th>
+                                <th>계약회사</th>
+                                <th>구분</th>
+                                <th>회사명</th>
+                                <th>사용자</th>
+                                <th>입주일</th>
+                                <th>퇴실일</th>
+                                <th>급여공제</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="residentsTableBody">
+                            <tr><td colspan="13" class="loading">데이터를 불러오는 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 이력 관리 탭 -->
+            <div class="tab-content" id="residents-history">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>지역</th>
+                                <th>기숙사명</th>
+                                <th>룸유형</th>
+                                <th>TO</th>
+                                <th>호 수</th>
+                                <th>계약회사</th>
+                                <th>구분</th>
+                                <th>회사명</th>
+                                <th>사용자</th>
+                                <th>입주일</th>
+                                <th>퇴실일</th>
+                                <th>급여공제</th>
+                            </tr>
+                        </thead>
+                        <tbody id="residentsHistoryTableBody">
+                            <tr><td colspan="12" class="loading">데이터를 불러오는 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 사용자관리 화면 -->
+        <section class="view-section" id="usersView">
+            <div class="page-header">
+                <h1>사용자 관리</h1>
+                <button class="btn btn-primary" id="addUserBtn">
+                    <span>➕</span> 사용자 추가
+                </button>
+            </div>
+
+            <!-- 사용자 목록 -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>아이디</th>
+                            <th>이름</th>
+                            <th>권한</th>
+                            <th>생성일</th>
+                            <th>마지막 로그인</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="6" class="loading">데이터를 불러오는 중...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 업로드 화면 -->
+        <section class="view-section" id="uploadView">
+            <div class="page-header">
+                <h1>업로드</h1>
+            </div>
+            <div class="backup-section">
+                <div class="backup-icon">📤</div>
+                <h2>엑셀 파일 업로드</h2>
+                <p>시설 및 거주자 데이터를 엑셀 파일로 업로드하세요</p>
+                <input type="file" accept=".xlsx,.xls" id="uploadFileInput" style="display: none;">
+                <button class="btn btn-primary" id="uploadFileBtn" style="padding: 12px 32px; font-size: 1em;">
+                    파일 선택
+                </button>
+                <div class="backup-info" style="margin-top: 40px;">
+                    <h3>📋 업로드 가이드</h3>
+                    <ul>
+                        <li>지원 형식: .xlsx, .xls</li>
+                        <li>최대 파일 크기: 10MB</li>
+                        <li>업로드양식 메뉴에서 템플릿을 다운로드하세요</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 업로드양식 화면 -->
+        <section class="view-section" id="uploadTemplateView">
+            <div class="page-header">
+                <h1>업로드양식</h1>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+                <div class="backup-section" style="text-align: left; padding: 30px;">
+                    <div style="font-size: 3em; margin-bottom: 16px; text-align: center;">🏠</div>
+                    <h3 style="font-size: 1.3em; margin-bottom: 8px; text-align: center;">시설 데이터 양식</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 24px; text-align: center;">기숙사 시설 정보 입력 양식</p>
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="alert('시설 데이터 양식 다운로드 기능은 준비중입니다.')">
+                        📥 다운로드
+                    </button>
+                </div>
+                <div class="backup-section" style="text-align: left; padding: 30px;">
+                    <div style="font-size: 3em; margin-bottom: 16px; text-align: center;">👥</div>
+                    <h3 style="font-size: 1.3em; margin-bottom: 8px; text-align: center;">거주자 데이터 양식</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 24px; text-align: center;">거주자 정보 입력 양식</p>
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="alert('거주자 데이터 양식 다운로드 기능은 준비중입니다.')">
+                        📥 다운로드
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 백업 화면 -->
+        <section class="view-section" id="backupView">
+            <div class="page-header">
+                <h1>백업</h1>
+            </div>
+            <div class="backup-section">
+                <div class="backup-icon">💾</div>
+                <h2>데이터 백업</h2>
+                <p>현재 시스템의 모든 데이터를 백업 파일로 저장합니다</p>
+                <button class="btn btn-primary" id="backupBtn" style="padding: 12px 32px; font-size: 1em;">
+                    백업 생성
+                </button>
+                <div class="backup-info" id="backupInfo" style="display: none; margin-top: 40px;">
+                    <h3>ℹ️ 백업 정보</h3>
+                    <ul id="backupInfoList"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 복원 화면 -->
+        <section class="view-section" id="restoreView">
+            <div class="page-header">
+                <h1>복원</h1>
+            </div>
+            <div class="backup-section">
+                <div class="backup-icon">♻️</div>
+                <h2>데이터 복원</h2>
+                <p>백업 파일로부터 데이터를 복원합니다</p>
+                <input type="file" accept=".json" id="restoreFileInput" style="display: none;">
+                <button class="btn btn-primary" id="restoreBtn" style="padding: 12px 32px; font-size: 1em; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    백업 파일 선택
+                </button>
+                <div class="backup-warning" style="margin-top: 40px;">
+                    <h3>⚠️ 주의사항</h3>
+                    <ul>
+                        <li>복원 시 현재 데이터가 모두 삭제됩니다</li>
+                        <li>복원 전 반드시 현재 데이터를 백업하세요</li>
+                        <li>복원 작업은 취소할 수 없습니다</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 시설 추가/수정 모달 -->
+    <div class="modal" id="dormitoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="dormitoryModalTitle">기숙사 추가</h2>
+                <button class="modal-close" id="dormitoryModalClose">&times;</button>
+            </div>
+            <form id="dormitoryForm">
+                <input type="hidden" id="dormitoryId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="region">지역 <span class="required">*</span></label>
+                        <input type="text" id="region" placeholder="예: 서울" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="name">기숙사명 <span class="required">*</span></label>
+                        <input type="text" id="name" placeholder="예: 금강학우정" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomType">룸유형 <span class="required">*</span></label>
+                        <select id="roomType" required>
+                            <option value="">선택하세요</option>
+                            <option value="1룸(화1)">1룸(화1)</option>
+                            <option value="2룸(화1)">2룸(화1)</option>
+                            <option value="3룸(화2)">3룸(화2)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="capacity">TO <span class="required">*</span></label>
+                        <select id="capacity" required>
+                            <option value="">선택하세요</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomNumber">호 수 <span class="required">*</span></label>
+                        <input type="text" id="roomNumber" placeholder="예: 201호" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contractCompany">계약회사 <span class="required">*</span></label>
+                        <input type="text" id="contractCompany" placeholder="예: 웹케시" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contractType">계약형태 <span class="required">*</span></label>
+                        <select id="contractType" required>
+                            <option value="">선택하세요</option>
+                            <option value="전세">전세</option>
+                            <option value="월세">월세</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="deposit">보증금 <span class="required">*</span></label>
+                        <input type="number" id="deposit" placeholder="원" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="monthlyRent">임대료</label>
+                        <input type="number" id="monthlyRent" placeholder="원">
+                    </div>
+                    <div class="form-group">
+                        <label for="contractExpiry">계약만료일 <span class="required">*</span></label>
+                        <input type="date" id="contractExpiry" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">구분 <span class="required">*</span></label>
+                        <select id="category" required>
+                            <option value="">선택하세요</option>
+                            <option value="남자">남자</option>
+                            <option value="여자">여자</option>
+                            <option value="캄보디아(남)">캄보디아(남)</option>
+                            <option value="캄보디아(여)">캄보디아(여)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="dormitoryCancelBtn">취소</button>
+                    <button type="submit" class="btn btn-primary">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 거주자 추가/수정 모달 -->
+    <div class="modal" id="residentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="residentModalTitle">거주자 추가</h2>
+                <button class="modal-close" id="residentModalClose">&times;</button>
+            </div>
+            <form id="residentForm">
+                <input type="hidden" id="residentId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="residentDormitory">기숙사 <span class="required">*</span></label>
+                        <select id="residentDormitory" required>
+                            <option value="">선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="residentName">이름 <span class="required">*</span></label>
+                        <input type="text" id="residentName" placeholder="이름 입력" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="residentDepartment">회사명 <span class="required">*</span></label>
+                        <input type="text" id="residentDepartment" placeholder="회사명 입력" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkInDate">입주일 <span class="required">*</span></label>
+                        <input type="date" id="checkInDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="checkOutDate">퇴실일 <span class="required">*</span></label>
+                        <input type="date" id="checkOutDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="residentSalaryDeduction">급여공제</label>
+                        <input type="number" id="residentSalaryDeduction" placeholder="원 (예: 500000)">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="residentCancelBtn">취소</button>
+                    <button type="submit" class="btn btn-primary">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 사용자 추가/수정 모달 -->
+    <div class="modal" id="userModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 id="userModalTitle">사용자 추가</h2>
+                <button class="modal-close" id="userModalClose">&times;</button>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="userUsername">아이디 <span class="required">*</span></label>
+                        <input type="text" id="userUsername" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="userPassword">비밀번호 <span class="required">*</span></label>
+                        <input type="password" id="userPassword" placeholder="신규/변경 시에만 입력">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="userName">이름 <span class="required">*</span></label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="userRole">권한 <span class="required">*</span></label>
+                        <select id="userRole" required>
+                            <option value="user">일반사용자</option>
+                            <option value="admin">관리자</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="userCancelBtn">취소</button>
+                    <button type="submit" class="btn btn-primary">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Netlify 배포 설정
+
+[build]
+  publish = "."
+  command = "echo 'No build required'"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
